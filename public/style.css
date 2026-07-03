@@ -217,7 +217,7 @@ button:hover, .button:hover {
   align-items: center;
 }
 
-input, textarea {
+input, textarea, select {
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 8px;

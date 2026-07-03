@@ -48,14 +48,34 @@ module ZplCatcher
       def build_url(job)
         label = @configuration["label"]
         base = @configuration.dig("renderer", "labelary_base_url").to_s.sub(%r{/\z}, "")
-        width = job["label_width"] || label["width"]
-        height = job["label_height"] || label["height"]
+        unit = job["label_unit"].to_s.empty? ? label["unit"] : job["label_unit"]
+        width = labelary_dimension(job["label_width"] || label["width"], unit)
+        height = labelary_dimension(job["label_height"] || label["height"], unit)
         dpmm = job["dpmm"] || label["dpmm"]
         index = label["default_index"]
         "#{base}/v1/printers/#{dpmm}/labels/#{width}x#{height}/#{index}/"
       end
 
       private
+
+      def labelary_dimension(value, unit)
+        inches = case Configuration.normalize_unit(unit)
+                 when "mm"
+                   Float(value) / 25.4
+                 when "cm"
+                   Float(value) / 2.54
+                 else
+                   Float(value)
+                 end
+        format_dimension(inches)
+      rescue ArgumentError, TypeError
+        raise "invalid label dimension #{value.inspect}"
+      end
+
+      def format_dimension(value)
+        formatted = format("%.4f", value)
+        formatted.sub(/0+\z/, "").sub(/\.\z/, "")
+      end
 
       def render_format(job, accept, filename)
         output_path = File.join(job.job_dir, filename)

@@ -136,4 +136,12 @@ class WebAppTest < Minitest::Test
     assert_equal false, @config.dig("ui", "show_raw_zpl")
     assert_includes File.read(@config.config_path), "request_timeout_seconds: 9"
   end
+
+  def test_settings_renders_unit_select
+    get "/settings"
+
+    assert last_response.ok?
+    assert_includes last_response.body, '<select name="label.unit">'
+    assert_includes last_response.body, 'value="mm"'
+  end
 end

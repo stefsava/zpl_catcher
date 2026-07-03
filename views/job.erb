@@ -34,7 +34,7 @@
       <dt>Render status</dt><dd><%= h @job["render_status"] %></dd>
       <dt>Forward status</dt><dd><%= h @job["forward_status"] %></dd>
       <dt>Size</dt><dd><%= h @job["bytes_count"] %> bytes</dd>
-      <dt>Label</dt><dd><%= h @job["label_width"] %> x <%= h @job["label_height"] %>, <%= h @job["dpi"] %> dpi, <%= h @job["dpmm"] %></dd>
+      <dt>Label</dt><dd><%= h @job["label_width"] %> x <%= h @job["label_height"] %> <%= h(@job["label_unit"] || configuration.dig("label", "unit")) %>, <%= h @job["dpi"] %> dpi, <%= h @job["dpmm"] %></dd>
       <% if @job["error_message"] && !@job["error_message"].empty? %>
         <dt>Render error</dt><dd class="error"><%= h @job["error_message"] %></dd>
       <% end %>

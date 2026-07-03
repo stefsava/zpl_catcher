@@ -62,4 +62,11 @@ class ConfigurationTest < Minitest::Test
     assert_equal false, overrides.dig("renderer", "enabled")
     assert_equal "12dpmm", overrides.dig("label", "dpmm")
   end
+
+  def test_normalizes_label_unit_aliases
+    assert_equal "mm", ZplCatcher::Configuration.normalize_unit("millimeters")
+    assert_equal "cm", ZplCatcher::Configuration.normalize_unit("CM")
+    assert_equal "inch", ZplCatcher::Configuration.normalize_unit("in")
+    assert_equal "inch", ZplCatcher::Configuration.normalize_unit("unexpected")
+  end
 end

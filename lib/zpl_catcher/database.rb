@@ -34,6 +34,7 @@ module ZplCatcher
             error_message TEXT,
             label_width TEXT,
             label_height TEXT,
+            label_unit TEXT,
             dpmm TEXT,
             dpi INTEGER,
             forward_status TEXT NOT NULL,
@@ -45,6 +46,7 @@ module ZplCatcher
             updated_at TEXT NOT NULL
           )
         SQL
+        add_column_unless_exists("print_jobs", "label_unit", "TEXT")
         @connection.execute("CREATE INDEX IF NOT EXISTS index_print_jobs_uuid ON print_jobs (uuid)")
         @connection.execute("CREATE INDEX IF NOT EXISTS index_print_jobs_received_at ON print_jobs (received_at)")
       end
@@ -116,6 +118,13 @@ module ZplCatcher
 
     def stringify_keys(hash)
       hash.each_with_object({}) { |(key, value), out| out[key.to_s] = value }
+    end
+
+    def add_column_unless_exists(table, column, definition)
+      columns = @connection.execute("PRAGMA table_info(#{table})").map { |row| row["name"] }
+      return if columns.include?(column)
+
+      @connection.execute("ALTER TABLE #{table} ADD COLUMN #{column} #{definition}")
     end
   end
 end

@@ -22,7 +22,13 @@
   <h2>Label</h2>
   <label>Width <input name="label.width" value="<%= h form_value("label.width") %>"></label>
   <label>Height <input name="label.height" value="<%= h form_value("label.height") %>"></label>
-  <label>Unit <input name="label.unit" value="<%= h form_value("label.unit") %>"></label>
+  <label>Unit
+    <select name="label.unit">
+      <% [["inch", "Inches"], ["mm", "Millimeters"], ["cm", "Centimeters"]].each do |value, label| %>
+        <option value="<%= h value %>" <%= form_value("label.unit") == value ? "selected" : "" %>><%= h label %></option>
+      <% end %>
+    </select>
+  </label>
   <label>DPI <input name="label.dpi" type="number" value="<%= h form_value("label.dpi") %>"></label>
   <label>DPMM <input name="label.dpmm" value="<%= h form_value("label.dpmm") %>"></label>
   <label class="check"><input type="checkbox" name="label.manual_dpmm" value="1"> Keep manual DPMM override</label>

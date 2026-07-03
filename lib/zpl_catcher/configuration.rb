@@ -235,6 +235,7 @@ module ZplCatcher
         value = data.dig(*path)
         set_path(data, path, parse_bool(value)) unless value.nil?
       end
+      data["label"]["unit"] = normalize_unit(data.dig("label", "unit"))
       data["label"]["dpmm"] = dpmm_for_dpi(data["label"]["dpi"]) if data["label"]["dpmm"].to_s.strip.empty?
       data
     end
@@ -252,6 +253,16 @@ module ZplCatcher
       when 600 then "24dpmm"
       else
         "#{(dpi.to_f / 25.4).round}dpmm"
+      end
+    end
+
+    def self.normalize_unit(unit)
+      case unit.to_s.strip.downcase
+      when "mm", "millimeter", "millimeters" then "mm"
+      when "cm", "centimeter", "centimeters" then "cm"
+      when "in", "inch", "inches", "" then "inch"
+      else
+        "inch"
       end
     end
 

@@ -35,7 +35,10 @@ module ZplCatcher
         source_ip: source_ip,
         source_port: source_port,
         received_at: received_at.iso8601,
-        bytes_count: zpl_bytes.bytesize
+        bytes_count: zpl_bytes.bytesize,
+        label_width: @configuration.dig("label", "width"),
+        label_height: @configuration.dig("label", "height"),
+        label_unit: @configuration.dig("label", "unit")
       }
       File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(metadata))
 
@@ -53,6 +56,7 @@ module ZplCatcher
         error_message: nil,
         label_width: @configuration.dig("label", "width"),
         label_height: @configuration.dig("label", "height"),
+        label_unit: @configuration.dig("label", "unit"),
         dpmm: @configuration.dig("label", "dpmm"),
         dpi: @configuration.dig("label", "dpi"),
         forward_status: @configuration.dig("real_printer", "enabled") ? "not_forwarded" : "disabled"
