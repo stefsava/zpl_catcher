@@ -66,6 +66,33 @@ a {
   margin-bottom: 18px;
 }
 
+.live-status {
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.live-status::after {
+  content: " connecting";
+}
+
+.live-status[data-state="connected"]::after {
+  content: " on";
+}
+
+.live-status[data-state="reconnecting"]::after {
+  content: " reconnecting";
+}
+
+.live-status[data-state="error"]::after,
+.live-status[data-state="unavailable"]::after {
+  content: " unavailable";
+}
+
 h1, h2 {
   margin: 0 0 8px;
 }

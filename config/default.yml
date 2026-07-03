@@ -32,7 +32,6 @@ security:
 ui:
   page_size: 50
   show_raw_zpl: true
-  auto_refresh_seconds: 5
 real_printer:
   enabled: false
   default_host: ""

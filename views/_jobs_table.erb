@@ -1,0 +1,51 @@
+<div id="jobs-table">
+<table class="jobs-table">
+  <thead>
+    <tr>
+      <th>Preview</th>
+      <th>Received</th>
+      <th>Source</th>
+      <th>Bytes</th>
+      <th>Status</th>
+      <th>Render</th>
+      <th>Forward</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @jobs.each do |job| %>
+      <tr>
+        <td class="thumb-cell">
+          <% if job.png? %>
+            <a href="/jobs/<%= h job.uuid %>"><img class="thumb" src="/jobs/<%= h job.uuid %>/preview.png" alt="Label preview"></a>
+          <% else %>
+            <span class="empty-thumb">No preview</span>
+          <% end %>
+        </td>
+        <td><%= h job["received_at"] %></td>
+        <td><%= h job["source_ip"] %>:<%= h job["source_port"] %></td>
+        <td><%= h job["bytes_count"] %></td>
+        <td><span class="pill"><%= h job["status"] %></span></td>
+        <td><span class="pill"><%= h job["render_status"] %></span></td>
+        <td><span class="pill"><%= h job["forward_status"] %></span></td>
+        <td class="actions">
+          <a class="button" href="/jobs/<%= h job.uuid %>">Details</a>
+          <% if configuration.dig("real_printer", "enabled") %>
+            <form method="post" action="/jobs/<%= h job.uuid %>/forward">
+              <input type="hidden" name="printer_host" value="<%= h configuration.dig("real_printer", "default_host") %>">
+              <input type="hidden" name="printer_port" value="<%= h configuration.dig("real_printer", "default_port") %>">
+              <button type="submit">Send</button>
+            </form>
+          <% end %>
+          <form method="post" action="/jobs/<%= h job.uuid %>/delete">
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% end %>
+    <% if @jobs.empty? %>
+      <tr><td colspan="8" class="empty">No jobs received yet.</td></tr>
+    <% end %>
+  </tbody>
+</table>
+</div>

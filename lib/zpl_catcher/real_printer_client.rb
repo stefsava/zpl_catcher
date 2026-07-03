@@ -31,6 +31,7 @@ module ZplCatcher
         forward_error_message: nil
       )
       @logger.info("real printer forward succeeded uuid=#{job.uuid} host=#{host} port=#{port}")
+      EventBus.broadcast("forward_succeeded", uuid: job.uuid)
       true
     rescue StandardError => e
       socket&.close rescue nil
@@ -43,6 +44,7 @@ module ZplCatcher
         forward_error_message: e.message
       )
       @logger.error("real printer forward failed uuid=#{job.uuid} host=#{host} port=#{port} error=#{e.class}: #{e.message}")
+      EventBus.broadcast("forward_failed", uuid: job.uuid)
       false
     end
 

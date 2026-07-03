@@ -63,6 +63,8 @@ http://localhost:19100/healthz
 http://localhost:19100/api/version
 ```
 
+The dashboard uses Server-Sent Events (`/events`) to update the jobs table when jobs are received, rendered, deleted, or forwarded. It does not poll and does not reload the full page.
+
 Send a test label with netcat:
 
 ```sh
@@ -137,7 +139,7 @@ Privacy note: if Labelary rendering is enabled, label contents are sent to an ex
 zpl_catcher --no-render
 ```
 
-You can change label width, height, unit, DPI, DPMM, renderer timeout/retry/cache behavior, retention, UI refresh, Basic Auth, and real-printer forwarding in `/settings`. Units are selected from inches, millimeters, or centimeters. Labelary receives dimensions in inches, so metric values are converted before rendering.
+You can change label width, height, unit, DPI, DPMM, renderer timeout/retry/cache behavior, retention, UI display options, Basic Auth, and real-printer forwarding in `/settings`. Units are selected from inches, millimeters, or centimeters. Labelary receives dimensions in inches, so metric values are converted before rendering.
 
 Built-in DPI mapping:
 

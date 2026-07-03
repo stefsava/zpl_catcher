@@ -37,6 +37,17 @@ class WebAppTest < Minitest::Test
     assert last_response.ok?
     assert_includes last_response.body, @job.uuid
     assert_includes last_response.body, "Print jobs"
+    assert_includes last_response.body, "/dashboard.js"
+    assert_includes last_response.body, "jobs-table"
+  end
+
+  def test_dashboard_jobs_fragment
+    get "/dashboard/jobs"
+
+    assert last_response.ok?
+    assert_includes last_response.body, @job.uuid
+    assert_includes last_response.body, 'id="jobs-table"'
+    refute_includes last_response.body, "<!doctype html>"
   end
 
   def test_job_detail_page
@@ -121,7 +132,6 @@ class WebAppTest < Minitest::Test
       "retention.max_jobs" => "25",
       "retention.max_age_days" => "7",
       "ui.page_size" => "10",
-      "ui.auto_refresh_seconds" => "3",
       "security.web_username" => "admin",
       "security.web_password" => "",
       "real_printer.default_host" => "",
@@ -143,5 +153,12 @@ class WebAppTest < Minitest::Test
     assert last_response.ok?
     assert_includes last_response.body, '<select name="label.unit">'
     assert_includes last_response.body, 'value="mm"'
+  end
+
+  def test_dashboard_does_not_auto_refresh
+    get "/"
+
+    assert last_response.ok?
+    refute_includes last_response.body, "http-equiv=\"refresh\""
   end
 end

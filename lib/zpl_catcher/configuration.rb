@@ -45,8 +45,7 @@ module ZplCatcher
       },
       "ui" => {
         "page_size" => 50,
-        "show_raw_zpl" => true,
-        "auto_refresh_seconds" => 5
+        "show_raw_zpl" => true
       },
       "real_printer" => {
         "enabled" => false,
@@ -80,7 +79,6 @@ module ZplCatcher
       %w[retention max_jobs],
       %w[retention max_age_days],
       %w[ui page_size],
-      %w[ui auto_refresh_seconds],
       %w[real_printer default_port],
       %w[real_printer connect_timeout_seconds],
       %w[real_printer write_timeout_seconds]
@@ -183,7 +181,6 @@ module ZplCatcher
         ui:
           page_size: #{data.dig("ui", "page_size")}
           show_raw_zpl: #{data.dig("ui", "show_raw_zpl")}
-          auto_refresh_seconds: #{data.dig("ui", "auto_refresh_seconds")}
 
         real_printer:
           # Advanced feature. Disabled by default.

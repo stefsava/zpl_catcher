@@ -3,6 +3,7 @@
 require "json"
 require "rack/auth/basic"
 require "sinatra/base"
+require "timeout"
 require_relative "version"
 
 module ZplCatcher
@@ -131,7 +132,7 @@ module ZplCatcher
           label.width label.height label.unit label.dpi label.dpmm
           renderer.labelary_base_url renderer.request_timeout_seconds renderer.retry_count
           retention.max_jobs retention.max_age_days
-          ui.page_size ui.auto_refresh_seconds
+          ui.page_size
           security.web_username security.web_password
           real_printer.default_host real_printer.default_port
         ]
@@ -153,8 +154,23 @@ module ZplCatcher
 
     get "/" do
       @jobs = database.list_jobs(limit: configuration.dig("ui", "page_size"))
-      @auto_refresh = configuration.dig("ui", "auto_refresh_seconds").to_i
       erb :index
+    end
+
+    get "/dashboard/jobs" do
+      @jobs = database.list_jobs(limit: configuration.dig("ui", "page_size"))
+      erb :_jobs_table, layout: false
+    end
+
+    get "/events" do
+      content_type "text/event-stream"
+      headers \
+        "Cache-Control" => "no-cache",
+        "Connection" => "keep-alive",
+        "X-Accel-Buffering" => "no"
+
+      queue = EventBus.subscribe
+      body Enumerator.new { |stream| stream_events(stream, queue) }
     end
 
     get "/jobs/:uuid" do
@@ -295,6 +311,30 @@ module ZplCatcher
     error do
       app_logger&.error("web error #{env["sinatra.error"].class}: #{env["sinatra.error"].message}")
       "Internal server error"
+    end
+
+    private
+
+    def stream_events(stream, queue)
+      write_sse(stream, type: "ready", data: {}, at: Time.now.utc.iso8601)
+      loop do
+        event = next_event(queue)
+        write_sse(stream, event)
+      end
+    rescue IOError, Errno::EPIPE
+      nil
+    ensure
+      EventBus.unsubscribe(queue)
+    end
+
+    def next_event(queue)
+      Timeout.timeout(15) { queue.pop }
+    rescue Timeout::Error
+      { type: "heartbeat", data: {}, at: Time.now.utc.iso8601 }
+    end
+
+    def write_sse(stream, event)
+      stream << "data: #{JSON.generate(event)}\n\n"
     end
   end
 end

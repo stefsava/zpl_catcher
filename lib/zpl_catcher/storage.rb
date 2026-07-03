@@ -62,12 +62,14 @@ module ZplCatcher
         forward_status: @configuration.dig("real_printer", "enabled") ? "not_forwarded" : "disabled"
       )
       @logger.info("job received uuid=#{uuid} source_ip=#{source_ip} bytes_count=#{zpl_bytes.bytesize}")
+      EventBus.broadcast("job_received", uuid: uuid)
       job
     end
 
     def delete_job(job)
       FileUtils.rm_rf(job.job_dir) if job&.job_dir && File.directory?(job.job_dir)
       @database.delete_job(job.uuid)
+      EventBus.broadcast("job_deleted", uuid: job.uuid) if job
     end
   end
 end

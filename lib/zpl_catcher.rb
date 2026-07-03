@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "zpl_catcher/version"
+require_relative "zpl_catcher/event_bus"
 require_relative "zpl_catcher/configuration"
 require_relative "zpl_catcher/database"
 require_relative "zpl_catcher/storage"

@@ -33,6 +33,7 @@ module ZplCatcher
           error_message: nil
         )
         @logger.info("rendering succeeded uuid=#{job.uuid}")
+        EventBus.broadcast("render_succeeded", uuid: job.uuid)
         Renderer::Result.new(success?: true, png_path: updated.png_path, pdf_path: updated.pdf_path)
       rescue StandardError => e
         @database.update_job(
@@ -42,6 +43,7 @@ module ZplCatcher
           error_message: e.message
         )
         @logger.error("rendering failed uuid=#{job.uuid} error=#{e.class}: #{e.message}")
+        EventBus.broadcast("render_failed", uuid: job.uuid)
         Renderer::Result.new(success?: false, error_message: e.message)
       end
 

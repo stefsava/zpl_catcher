@@ -5,7 +5,6 @@ require "optparse"
 require "thread"
 require "rackup"
 require "time"
-require "webrick"
 
 require_relative "../zpl_catcher"
 
@@ -130,11 +129,11 @@ module ZplCatcher
       Thread.new do
         Rackup::Server.start(
           app: app,
-          server: "webrick",
+          server: "puma",
           Host: configuration.dig("server", "http_host"),
           Port: configuration.dig("server", "http_port"),
-          AccessLog: [],
-          Logger: WEBrick::Log.new(File::NULL)
+          Silent: true,
+          quiet: true
         )
       end
     end

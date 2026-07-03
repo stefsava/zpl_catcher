@@ -12,6 +12,7 @@ module ZplCatcher
       def render(job)
         @database.update_job(job.uuid, render_status: "disabled")
         @logger.info("rendering disabled uuid=#{job.uuid}")
+        EventBus.broadcast("render_disabled", uuid: job.uuid)
         Renderer::Result.new(success?: true)
       end
     end
