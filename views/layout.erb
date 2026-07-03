@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% if defined?(@auto_refresh) && @auto_refresh.positive? %>
+    <meta http-equiv="refresh" content="<%= @auto_refresh %>">
+  <% end %>
+  <title>ZPL Catcher</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">ZPL Catcher</a>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/test">Test</a>
+      <a href="/settings">Settings</a>
+      <a href="/logs">Logs</a>
+    </nav>
+  </header>
+  <main class="container">
+    <%= yield %>
+  </main>
+</body>
+</html>

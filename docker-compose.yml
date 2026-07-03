@@ -1,0 +1,10 @@
+services:
+  zpl_catcher:
+    build: .
+    ports:
+      - "9100:9100"
+      - "19100:19100"
+    volumes:
+      - ./data:/app/data
+    environment:
+      ZPL_CATCHER_DATA_DIR: /app/data

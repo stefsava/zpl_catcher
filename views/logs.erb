@@ -1,0 +1,8 @@
+<section class="page-head">
+  <div>
+    <h1>Logs</h1>
+    <p>Showing recent events from <%= h configuration.log_path %>.</p>
+  </div>
+</section>
+
+<pre class="logs"><%= h @lines.join("\n") %></pre>

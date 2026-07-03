@@ -1,0 +1,14 @@
+/.bundle/
+/.yardoc
+/_yardoc/
+/coverage/
+/doc/
+/pkg/
+/tmp/
+/data/
+/.ruby-version
+*.gem
+*.rbc
+*.sqlite3
+*.log
+.DS_Store

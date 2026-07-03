@@ -1,0 +1,72 @@
+<section class="page-head">
+  <div>
+    <h1>Job <%= h @job.uuid %></h1>
+    <p><%= h @job["received_at"] %> from <%= h @job["source_ip"] %>:<%= h @job["source_port"] %></p>
+  </div>
+  <div class="actions">
+    <form method="post" action="/jobs/<%= h @job.uuid %>/render">
+      <button type="submit">Re-render</button>
+    </form>
+    <form method="post" action="/jobs/<%= h @job.uuid %>/delete">
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div>
+    <h2>Preview</h2>
+    <% if @job.png? %>
+      <img class="preview" src="/jobs/<%= h @job.uuid %>/preview.png" alt="Label preview">
+      <p><a href="/jobs/<%= h @job.uuid %>/preview.png">Download PNG</a></p>
+    <% else %>
+      <div class="placeholder">No PNG preview available.</div>
+    <% end %>
+    <% if @job.pdf? %>
+      <p><a href="/jobs/<%= h @job.uuid %>/preview.pdf">Download PDF</a></p>
+    <% end %>
+  </div>
+
+  <div>
+    <h2>Metadata</h2>
+    <dl class="metadata">
+      <dt>Status</dt><dd><%= h @job["status"] %></dd>
+      <dt>Render status</dt><dd><%= h @job["render_status"] %></dd>
+      <dt>Forward status</dt><dd><%= h @job["forward_status"] %></dd>
+      <dt>Size</dt><dd><%= h @job["bytes_count"] %> bytes</dd>
+      <dt>Label</dt><dd><%= h @job["label_width"] %> x <%= h @job["label_height"] %>, <%= h @job["dpi"] %> dpi, <%= h @job["dpmm"] %></dd>
+      <% if @job["error_message"] && !@job["error_message"].empty? %>
+        <dt>Render error</dt><dd class="error"><%= h @job["error_message"] %></dd>
+      <% end %>
+      <% if @job["forwarded_at"] %>
+        <dt>Forwarded at</dt><dd><%= h @job["forwarded_at"] %></dd>
+        <dt>Forwarded to</dt><dd><%= h @job["forwarded_to_host"] %>:<%= h @job["forwarded_to_port"] %></dd>
+      <% end %>
+      <% if @job["forward_error_message"] && !@job["forward_error_message"].empty? %>
+        <dt>Forward error</dt><dd class="error"><%= h @job["forward_error_message"] %></dd>
+      <% end %>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2>Raw ZPL</h2>
+  <p><a href="/jobs/<%= h @job.uuid %>/zpl">Download ZPL</a></p>
+  <textarea class="zpl" readonly><%= h @job.zpl_text %></textarea>
+</section>
+
+<% if configuration.dig("real_printer", "enabled") %>
+  <section>
+    <h2>Send to real printer</h2>
+    <form method="post" action="/jobs/<%= h @job.uuid %>/forward" class="settings-form" <% if configuration.dig("real_printer", "require_confirmation") %>onsubmit="return confirm('Send this ZPL to the real printer?');"<% end %>>
+      <label>Printer host
+        <input name="printer_host" value="<%= h configuration.dig("real_printer", "default_host") %>" required>
+      </label>
+      <label>Printer port
+        <input name="printer_port" type="number" value="<%= h configuration.dig("real_printer", "default_port") %>">
+      </label>
+      <label class="check"><input type="checkbox" name="remember_default" value="1"> Remember as default printer</label>
+      <button type="submit">Send to printer</button>
+    </form>
+  </section>
+<% end %>

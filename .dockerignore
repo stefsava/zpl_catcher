@@ -1,0 +1,10 @@
+.git
+.bundle
+tmp
+data
+coverage
+pkg
+*.gem
+*.log
+*.sqlite3
+.DS_Store

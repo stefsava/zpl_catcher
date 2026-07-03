@@ -1,0 +1,43 @@
+server:
+  zpl_host: "0.0.0.0"
+  zpl_port: 9100
+  http_host: "127.0.0.1"
+  http_port: 19100
+  tcp_read_timeout_seconds: 5
+  max_job_size_bytes: 1048576
+label:
+  width: "4"
+  height: "6"
+  unit: "inch"
+  dpi: 203
+  dpmm: "8dpmm"
+  default_index: 0
+renderer:
+  enabled: true
+  provider: "labelary"
+  labelary_base_url: "http://api.labelary.com"
+  generate_png: true
+  generate_pdf: false
+  request_timeout_seconds: 15
+  retry_count: 1
+  cache_enabled: true
+retention:
+  max_jobs: 500
+  max_age_days: 30
+  auto_cleanup_enabled: false
+security:
+  web_auth_enabled: false
+  web_username: "admin"
+  web_password: ""
+ui:
+  page_size: 50
+  show_raw_zpl: true
+  auto_refresh_seconds: 5
+real_printer:
+  enabled: false
+  default_host: ""
+  default_port: 9100
+  connect_timeout_seconds: 5
+  write_timeout_seconds: 10
+  auto_forward_enabled: false
+  require_confirmation: true

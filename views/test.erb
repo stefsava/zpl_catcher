@@ -1,0 +1,13 @@
+<section class="page-head">
+  <div>
+    <h1>Submit test job</h1>
+    <p>Create a job without sending data to the TCP listener.</p>
+  </div>
+</section>
+
+<form method="post" action="/test" class="test-form">
+  <textarea name="zpl" class="zpl">^XA
+^FO50,50^ADN,36,20^FDTest Label^FS
+^XZ</textarea>
+  <button type="submit">Submit test job</button>
+</form>

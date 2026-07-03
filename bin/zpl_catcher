@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "zpl_catcher/cli"
+
+ZplCatcher::CLI.new(ARGV).run

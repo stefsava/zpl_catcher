@@ -1,0 +1,54 @@
+<section class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p>Changes are written to <%= h configuration.config_path %>.</p>
+  </div>
+</section>
+
+<% if @saved %>
+  <p class="notice">Settings saved.</p>
+<% end %>
+<% if @restart_required %>
+  <p class="warning">Changes to ports or bind addresses require process restart.</p>
+<% end %>
+
+<form method="post" action="/settings" class="settings-form">
+  <h2>Server</h2>
+  <label>ZPL host <input name="server.zpl_host" value="<%= h form_value("server.zpl_host") %>"></label>
+  <label>ZPL port <input name="server.zpl_port" type="number" value="<%= h form_value("server.zpl_port") %>"></label>
+  <label>HTTP host <input name="server.http_host" value="<%= h form_value("server.http_host") %>"></label>
+  <label>HTTP port <input name="server.http_port" type="number" value="<%= h form_value("server.http_port") %>"></label>
+
+  <h2>Label</h2>
+  <label>Width <input name="label.width" value="<%= h form_value("label.width") %>"></label>
+  <label>Height <input name="label.height" value="<%= h form_value("label.height") %>"></label>
+  <label>Unit <input name="label.unit" value="<%= h form_value("label.unit") %>"></label>
+  <label>DPI <input name="label.dpi" type="number" value="<%= h form_value("label.dpi") %>"></label>
+  <label>DPMM <input name="label.dpmm" value="<%= h form_value("label.dpmm") %>"></label>
+  <label class="check"><input type="checkbox" name="label.manual_dpmm" value="1"> Keep manual DPMM override</label>
+
+  <h2>Renderer</h2>
+  <label class="check"><input type="checkbox" name="renderer.enabled" <%= checkbox_checked?("renderer.enabled") %>> Enable Labelary rendering</label>
+  <label>Labelary base URL <input name="renderer.labelary_base_url" value="<%= h form_value("renderer.labelary_base_url") %>"></label>
+  <label class="check"><input type="checkbox" name="renderer.generate_png" <%= checkbox_checked?("renderer.generate_png") %>> Generate PNG</label>
+  <label class="check"><input type="checkbox" name="renderer.generate_pdf" <%= checkbox_checked?("renderer.generate_pdf") %>> Generate PDF</label>
+
+  <h2>Retention</h2>
+  <label>Max jobs <input name="retention.max_jobs" type="number" value="<%= h form_value("retention.max_jobs") %>"></label>
+  <label>Max age days <input name="retention.max_age_days" type="number" value="<%= h form_value("retention.max_age_days") %>"></label>
+  <label class="check"><input type="checkbox" name="retention.auto_cleanup_enabled" <%= checkbox_checked?("retention.auto_cleanup_enabled") %>> Auto cleanup</label>
+
+  <h2>Security</h2>
+  <label class="check"><input type="checkbox" name="security.web_auth_enabled" <%= checkbox_checked?("security.web_auth_enabled") %>> Enable Basic Auth</label>
+  <label>Username <input name="security.web_username" value="<%= h form_value("security.web_username") %>"></label>
+  <label>Password <input name="security.web_password" type="password" value="<%= h form_value("security.web_password") %>"></label>
+
+  <h2>Real printer</h2>
+  <label class="check"><input type="checkbox" name="real_printer.enabled" <%= checkbox_checked?("real_printer.enabled") %>> Enable real printer forwarding</label>
+  <label>Default host <input name="real_printer.default_host" value="<%= h form_value("real_printer.default_host") %>"></label>
+  <label>Default port <input name="real_printer.default_port" type="number" value="<%= h form_value("real_printer.default_port") %>"></label>
+  <label class="check"><input type="checkbox" name="real_printer.auto_forward_enabled" <%= checkbox_checked?("real_printer.auto_forward_enabled") %>> Auto forward after preview</label>
+  <label class="check"><input type="checkbox" name="real_printer.require_confirmation" <%= checkbox_checked?("real_printer.require_confirmation") %>> Require confirmation</label>
+
+  <button type="submit">Save settings</button>
+</form>
