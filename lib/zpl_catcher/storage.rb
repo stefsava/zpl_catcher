@@ -7,6 +7,8 @@ require "time"
 
 module ZplCatcher
   class Storage
+    attr_reader :configuration, :database
+
     def initialize(configuration, database, logger)
       @configuration = configuration
       @database = database

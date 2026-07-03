@@ -52,7 +52,11 @@
 <section>
   <h2>Raw ZPL</h2>
   <p><a href="/jobs/<%= h @job.uuid %>/zpl">Download ZPL</a></p>
-  <textarea class="zpl" readonly><%= h @job.zpl_text %></textarea>
+  <% if configuration.dig("ui", "show_raw_zpl") %>
+    <textarea class="zpl" readonly><%= h @job.zpl_text %></textarea>
+  <% else %>
+    <div class="placeholder">Raw ZPL display is disabled in settings.</div>
+  <% end %>
 </section>
 
 <% if configuration.dig("real_printer", "enabled") %>

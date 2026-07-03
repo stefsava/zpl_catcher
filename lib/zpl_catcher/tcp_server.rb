@@ -91,7 +91,7 @@ module ZplCatcher
       host = @configuration.dig("real_printer", "default_host")
       return if host.to_s.empty?
 
-      latest = @storage.instance_variable_get(:@database).find_job(job.uuid)
+      latest = @storage.database.find_job(job.uuid)
       @real_printer_client.forward(latest, host: host, port: @configuration.dig("real_printer", "default_port"))
     end
   end

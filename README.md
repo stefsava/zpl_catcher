@@ -56,6 +56,13 @@ Open the dashboard:
 http://localhost:19100
 ```
 
+Health/version endpoints:
+
+```text
+http://localhost:19100/healthz
+http://localhost:19100/api/version
+```
+
 Send a test label with netcat:
 
 ```sh
@@ -130,7 +137,7 @@ Privacy note: if Labelary rendering is enabled, label contents are sent to an ex
 zpl_catcher --no-render
 ```
 
-You can change label width, height, DPI, and DPMM in `/settings`. Built-in DPI mapping:
+You can change label width, height, DPI, DPMM, renderer timeout/retry/cache behavior, retention, UI refresh, Basic Auth, and real-printer forwarding in `/settings`. Built-in DPI mapping:
 
 - `203 dpi` -> `8dpmm`
 - `300 dpi` -> `12dpmm`

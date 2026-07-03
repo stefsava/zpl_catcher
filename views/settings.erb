@@ -30,13 +30,21 @@
   <h2>Renderer</h2>
   <label class="check"><input type="checkbox" name="renderer.enabled" <%= checkbox_checked?("renderer.enabled") %>> Enable Labelary rendering</label>
   <label>Labelary base URL <input name="renderer.labelary_base_url" value="<%= h form_value("renderer.labelary_base_url") %>"></label>
+  <label>Request timeout seconds <input name="renderer.request_timeout_seconds" type="number" value="<%= h form_value("renderer.request_timeout_seconds") %>"></label>
+  <label>Retry count <input name="renderer.retry_count" type="number" value="<%= h form_value("renderer.retry_count") %>"></label>
   <label class="check"><input type="checkbox" name="renderer.generate_png" <%= checkbox_checked?("renderer.generate_png") %>> Generate PNG</label>
   <label class="check"><input type="checkbox" name="renderer.generate_pdf" <%= checkbox_checked?("renderer.generate_pdf") %>> Generate PDF</label>
+  <label class="check"><input type="checkbox" name="renderer.cache_enabled" <%= checkbox_checked?("renderer.cache_enabled") %>> Use rendered file cache</label>
 
   <h2>Retention</h2>
   <label>Max jobs <input name="retention.max_jobs" type="number" value="<%= h form_value("retention.max_jobs") %>"></label>
   <label>Max age days <input name="retention.max_age_days" type="number" value="<%= h form_value("retention.max_age_days") %>"></label>
   <label class="check"><input type="checkbox" name="retention.auto_cleanup_enabled" <%= checkbox_checked?("retention.auto_cleanup_enabled") %>> Auto cleanup</label>
+
+  <h2>UI</h2>
+  <label>Page size <input name="ui.page_size" type="number" value="<%= h form_value("ui.page_size") %>"></label>
+  <label>Auto refresh seconds <input name="ui.auto_refresh_seconds" type="number" value="<%= h form_value("ui.auto_refresh_seconds") %>"></label>
+  <label class="check"><input type="checkbox" name="ui.show_raw_zpl" <%= checkbox_checked?("ui.show_raw_zpl") %>> Show raw ZPL in job detail</label>
 
   <h2>Security</h2>
   <label class="check"><input type="checkbox" name="security.web_auth_enabled" <%= checkbox_checked?("security.web_auth_enabled") %>> Enable Basic Auth</label>

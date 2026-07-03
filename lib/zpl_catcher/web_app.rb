@@ -3,6 +3,7 @@
 require "json"
 require "rack/auth/basic"
 require "sinatra/base"
+require_relative "version"
 
 module ZplCatcher
   class WebApp < Sinatra::Base
@@ -58,10 +59,34 @@ module ZplCatcher
         database.find_job(uuid) || halt(404, "Job not found")
       end
 
+      def ensure_real_printer_enabled!
+        return if configuration.dig("real_printer", "enabled")
+
+        halt 403, "Real printer forwarding is disabled"
+      end
+
       def json_response(payload, status_code = 200)
         content_type :json
         status status_code
         JSON.generate(payload)
+      end
+
+      def parse_json_payload
+        body = request.body.read
+        return {} if body.empty?
+
+        JSON.parse(body)
+      rescue JSON::ParserError
+        halt json_response({ error: "Invalid JSON payload" }, 400)
+      end
+
+      def validate_job_bytes!(bytes)
+        halt 400, "ZPL is required" if bytes.empty?
+
+        max_size = configuration.dig("server", "max_job_size_bytes").to_i
+        return if max_size <= 0 || bytes.bytesize <= max_size
+
+        halt 413, "ZPL exceeds max_job_size_bytes=#{max_size}"
       end
 
       def form_value(path)
@@ -104,8 +129,9 @@ module ZplCatcher
         %w[
           server.zpl_host server.zpl_port server.http_host server.http_port
           label.width label.height label.unit label.dpi label.dpmm
-          renderer.labelary_base_url
+          renderer.labelary_base_url renderer.request_timeout_seconds renderer.retry_count
           retention.max_jobs retention.max_age_days
+          ui.page_size ui.auto_refresh_seconds
           security.web_username security.web_password
           real_printer.default_host real_printer.default_port
         ]
@@ -113,8 +139,9 @@ module ZplCatcher
 
       def boolean_paths
         %w[
-          renderer.enabled renderer.generate_png renderer.generate_pdf
+          renderer.enabled renderer.generate_png renderer.generate_pdf renderer.cache_enabled
           retention.auto_cleanup_enabled security.web_auth_enabled
+          ui.show_raw_zpl
           real_printer.enabled real_printer.auto_forward_enabled real_printer.require_confirmation
         ]
       end
@@ -167,6 +194,7 @@ module ZplCatcher
     end
 
     post "/jobs/:uuid/forward" do
+      ensure_real_printer_enabled!
       job = find_job!(params[:uuid])
       host = params["printer_host"] || configuration.dig("real_printer", "default_host")
       port = (params["printer_port"] || configuration.dig("real_printer", "default_port")).to_i
@@ -212,11 +240,20 @@ module ZplCatcher
 
     post "/test" do
       zpl = params["zpl"].to_s
-      halt 400, "ZPL is required" if zpl.empty?
+      bytes = zpl.b
+      validate_job_bytes!(bytes)
 
-      job = storage.create_job(zpl.b, source_ip: "test", source_port: 0)
+      job = storage.create_job(bytes, source_ip: "test", source_port: 0)
       renderer.render(job)
       redirect "/jobs/#{job.uuid}"
+    end
+
+    get "/healthz" do
+      json_response({ ok: true, version: VERSION })
+    end
+
+    get "/api/version" do
+      json_response({ version: VERSION })
     end
 
     get "/api/jobs" do
@@ -234,9 +271,9 @@ module ZplCatcher
     end
 
     post "/api/jobs/:uuid/forward" do
+      ensure_real_printer_enabled!
       job = find_job!(params[:uuid])
-      body = request.body.read
-      payload = body.empty? ? {} : JSON.parse(body)
+      payload = parse_json_payload
       ok = real_printer_client.forward(
         job,
         host: payload["host"] || params["host"] || configuration.dig("real_printer", "default_host"),

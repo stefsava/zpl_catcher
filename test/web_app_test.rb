@@ -54,4 +54,86 @@ class WebAppTest < Minitest::Test
     assert_nil @db.find_job(@job.uuid)
     refute File.exist?(@job.zpl_path)
   end
+
+  def test_healthz_and_version_api
+    get "/healthz"
+
+    assert last_response.ok?
+    assert_includes last_response.body, ZplCatcher::VERSION
+
+    get "/api/version"
+    assert last_response.ok?
+    assert_includes last_response.body, ZplCatcher::VERSION
+  end
+
+  def test_forward_api_rejects_when_real_printer_is_disabled
+    post "/api/jobs/#{@job.uuid}/forward", JSON.generate(host: "127.0.0.1", port: 9100), "CONTENT_TYPE" => "application/json"
+
+    assert_equal 403, last_response.status
+  end
+
+  def test_invalid_forward_json_returns_bad_request_when_forwarding_enabled
+    @config.data["real_printer"]["enabled"] = true
+
+    post "/api/jobs/#{@job.uuid}/forward", "{bad json", "CONTENT_TYPE" => "application/json"
+
+    assert_equal 400, last_response.status
+    assert_includes last_response.body, "Invalid JSON"
+  end
+
+  def test_test_job_rejects_oversized_payload
+    @config.data["server"]["max_job_size_bytes"] = 3
+
+    post "/test", zpl: "1234"
+
+    assert_equal 413, last_response.status
+  end
+
+  def test_basic_auth_protects_pages
+    @config.data["security"]["web_auth_enabled"] = true
+    @config.data["security"]["web_username"] = "admin"
+    @config.data["security"]["web_password"] = "secret"
+
+    get "/"
+    assert_equal 401, last_response.status
+
+    authorize "admin", "secret"
+    get "/"
+    assert last_response.ok?
+  end
+
+  def test_settings_updates_extended_fields
+    post "/settings", {
+      "server.zpl_host" => @config.dig("server", "zpl_host"),
+      "server.zpl_port" => @config.dig("server", "zpl_port"),
+      "server.http_host" => @config.dig("server", "http_host"),
+      "server.http_port" => @config.dig("server", "http_port"),
+      "label.width" => "4",
+      "label.height" => "6",
+      "label.unit" => "inch",
+      "label.dpi" => "300",
+      "renderer.labelary_base_url" => "http://api.labelary.com",
+      "renderer.request_timeout_seconds" => "9",
+      "renderer.retry_count" => "2",
+      "renderer.enabled" => "on",
+      "renderer.generate_png" => "on",
+      "renderer.cache_enabled" => "on",
+      "retention.max_jobs" => "25",
+      "retention.max_age_days" => "7",
+      "ui.page_size" => "10",
+      "ui.auto_refresh_seconds" => "3",
+      "security.web_username" => "admin",
+      "security.web_password" => "",
+      "real_printer.default_host" => "",
+      "real_printer.default_port" => "9100",
+      "real_printer.require_confirmation" => "on"
+    }
+
+    assert_equal 302, last_response.status
+    assert_equal 9, @config.dig("renderer", "request_timeout_seconds")
+    assert_equal 2, @config.dig("renderer", "retry_count")
+    assert_equal 10, @config.dig("ui", "page_size")
+    assert_equal false, @config.dig("ui", "show_raw_zpl")
+    assert_includes File.read(@config.config_path), "request_timeout_seconds: 9"
+  end
 end
